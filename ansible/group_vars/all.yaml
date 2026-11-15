@@ -1,0 +1,42 @@
+---
+# ============================================================
+# Centralized Configuration Variables for Palo Alto Fleet
+# Project: CIS Palo Alto Hardening & Audit (NT542.R11)
+# ============================================================
+
+# Directory Paths
+backup_dir: "{{ project_root }}/ansible/backups"
+
+# CIS Baseline Hardening Parameters (Policy-as-Code)
+# CIS 1.1.2 - Legal Notice Login Banner
+cis_login_banner: "Authorized Access Only"
+
+# CIS 1.1.3 - Enable Log on High DP Load
+cis_enable_log_high_dp_load: "yes"
+
+# CIS 1.2.3 - Disable Insecure Protocols on Management Interface
+cis_disable_http: "yes"
+cis_disable_telnet: "yes"
+
+# CIS 1.3.1 & 1.3.2 - Password Complexity and Minimum Length
+cis_password_complexity_enabled: "yes"
+cis_password_minimum_length: 12
+
+# CIS 1.4.1 - Management Session Idle Timeout (minutes)
+cis_idle_timeout: 10
+
+# CIS 1.4.2 & 1.4.3 - Admin Lockout Threshold & Duration
+cis_failed_attempts: 3
+cis_lockout_time: 15
+
+# CIS 1.1.1.1 - Centralized Syslog Logging Target
+cis_syslog_server_name: "Syslog-Audit-Server"
+cis_syslog_host: "10.0.10.20"
+cis_syslog_port: 514
+cis_syslog_transport: "UDP"
+cis_syslog_format: "BSD"
+cis_syslog_facility: "LOG_USER"
+
+# CIS 1.6.2 - Approved NTP Time Synchronization Servers
+cis_ntp_primary: "10.0.10.1"
+cis_ntp_secondary: "pool.ntp.org"

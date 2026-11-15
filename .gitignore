@@ -56,6 +56,10 @@ reports/*
 !reports/.gitkeep
 evidence/*
 !evidence/.gitkeep
+backups/*
+!backups/.gitkeep
+ansible/backups/*
+!ansible/backups/.gitkeep
 
 # OS-specific files
 .DS_Store

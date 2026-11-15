@@ -1,0 +1,55 @@
+---
+- name: Automated Fleet Running Configuration Backup
+  hosts: paloalto_firewalls
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: 1. Ensure Local Backup Directory Exists
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: "0755"
+      run_once: true
+
+    - name: 2. Authenticate with Firewall and Obtain API Key
+      ansible.builtin.uri:
+        url: "https://{{ ansible_host }}/api/?type=keygen&user={{ panos_username }}&password={{ panos_password }}"
+        method: GET
+        validate_certs: "{{ panos_verify_tls }}"
+        return_content: true
+      register: keygen_out
+
+    - name: Store API Key
+      ansible.builtin.set_fact:
+        api_key: "{{ keygen_out.content | regex_search('<key>([^<]+)</key>') | regex_replace('<key>|</key>', '') }}"
+
+    - name: 3. Retrieve Running Configuration via PAN-OS XML API
+      ansible.builtin.uri:
+        url: "https://{{ ansible_host }}/api/"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          type: config
+          action: show
+          key: "{{ api_key }}"
+        validate_certs: "{{ panos_verify_tls }}"
+        return_content: true
+      register: running_config_out
+
+    - name: 4. Generate Backup Filename
+      ansible.builtin.set_fact:
+        backup_filename: "{{ inventory_hostname }}_{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}_running.xml"
+
+    - name: 5. Save Configuration to Local Backup Storage
+      ansible.builtin.copy:
+        content: "{{ running_config_out.content }}"
+        dest: "{{ backup_dir }}/{{ backup_filename }}"
+        mode: "0600"
+      register: backup_saved
+
+    - name: 6. Report Backup Status
+      ansible.builtin.debug:
+        msg: >-
+          [SUCCESS] Configuration backup completed for {{ inventory_hostname }} ({{ ansible_host }}).
+          Stored at: {{ backup_dir }}/{{ backup_filename }}
